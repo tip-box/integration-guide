@@ -125,6 +125,8 @@ assetMapping       : {"icon": "iconurl"}
 ```
 
 > 동적 API 설정에 대한 자세한 문의는 연동 담당자에게 문의해주세요.
+>
+> 멀티 액션 캠페인의 액션 목록·액션별 금액은 API 동기화로 받지 않으며, TIP-BOX 담당자가 등록합니다.
 
 ---
 # 2.TIP-BOX로 실적 전송 (포스트백)
@@ -142,6 +144,7 @@ assetMapping       : {"icon": "iconurl"}
 | clickId       | string | 캠페인 참여시 전달받은 참여 식별 파라미터 | O  |
 | callbackParam | string | 귀사가 관리하는 트랜잭션 ID                 | O  |
 | price         | int    | 수익금 (원)                          |    |
+| action        | string | 완료된 액션 이름. TIP-BOX와 사전 합의한 액션 이름을 대소문자까지 동일하게 전달합니다 (앞뒤 공백은 제거됩니다). 일반 캠페인에서는 무시됩니다 | 멀티 액션 캠페인은 O |
 
 ### 예시
 
@@ -149,9 +152,23 @@ assetMapping       : {"icon": "iconurl"}
 https://reward.tip-box.kr/api/postback?clickId=abc123&callbackParam=tx_001&price=100
 ```
 
+멀티 액션 캠페인 (액션 이름 `install`)
+```
+https://reward.tip-box.kr/api/postback?clickId=abc123&callbackParam=tx_001&price=100&action=install
+```
+
+### 멀티 액션 캠페인 포스트백
+
+- 멀티 액션 캠페인은 한 참여(같은 `clickId`)에서 액션이 완료될 때마다 `action` 에 액션 이름을 담아 포스트백을 1회씩 보냅니다.
+- 같은 액션을 다시 보내면 중복으로 처리되어 지급되지 않습니다 (`DUPLICATE_EVENT`).
+- 선행 액션이 필요한 액션은 바로 앞 순서의 액션이 먼저 처리된 경우에만 지급됩니다. 앞 액션보다 먼저 보내면 거절됩니다 (`VALIDATION_FAILED`).
+- 리워드 없이 기록만 하는 액션도 포스트백을 보낼 수 있습니다. 이 경우 지급·매체 콜백 없이 기록만 되며 `OK` 로 응답합니다 (`data.postbackSent` 는 false).
+- 액션 이름은 참여 시점에 등록된 액션 목록과 대조합니다. 참여 이후 추가·변경된 액션 정의는 이미 참여한 건에 반영되지 않습니다.
+
 ### 응답
 
 > 포스트백 API는 모든 케이스에 대해 **HTTP 200**을 반환하며, 처리 결과는 응답 body의 `status` / `code` 필드로 구분합니다.
+> 단, 멀티 액션 캠페인의 `MULTI_ACTION_BUSY` 는 **HTTP 503** 으로 응답합니다.
 
 | 항목      | 형태     | 설명                      |
 |---------|--------|-------------------------|
@@ -165,13 +182,15 @@ https://reward.tip-box.kr/api/postback?clickId=abc123&callbackParam=tx_001&price
 | status | code                       | 설명                                                           |
 |--------|----------------------------|--------------------------------------------------------------|
 | 200    | `OK`                       | 정상 처리 (매체 콜백 성공/실패 여부는 `data.statusCode` 로 확인)               |
-| 400    | `VALIDATION_FAILED`        | 필수 파라미터 누락 (`clickId`, `eventType` 등)                         |
+| 400    | `VALIDATION_FAILED`        | 필수 파라미터 누락 (`clickId`, `eventType` 등). 멀티 액션 캠페인은 `action` 누락(`ACTION_NAME_MISSING`)·등록되지 않은 액션 이름(`ACTION_NOT_REGISTERED`)·선행 액션 미완료(`ACTION_PREREQUISITE_UNMET`) 포함 (`message` 에 사유 표시) |
 | 400    | `INVALID_PARAMETER`        | `clickId` 형식 오류 (ObjectId 형식이 아님)                             |
 | 400    | `INVALID_JSON`             | 요청 body JSON 파싱 실패                                            |
 | 405    | `NOT_FOUND_REWARD_DOC`     | 해당 `clickId`의 참여(RewardDoc) 정보를 찾을 수 없음                       |
 | 405    | `INVALID_CLICK_ID`         | 유효하지 않은 `clickId` 형식                                          |
 | 429    | `EVENTS_LIMIT_EXCEEDED`    | 단일 클릭에 누적된 이벤트가 최대 개수(100개)를 초과                              |
-| 501    | `DUPLICATE_EVENT`          | 이미 성공 처리된 전환(conversion) 이벤트가 존재 (중복 포스트백)                    |
+| 501    | `DUPLICATE_EVENT`          | 이미 성공 처리된 전환(conversion) 이벤트가 존재 (중복 포스트백). 멀티 액션 캠페인은 같은 액션의 중복 포스트백 |
+| 502    | `TOTAL_QUANTITY_EXCEEDED`  | 멀티 액션 캠페인의 해당 액션 수량 소진                                        |
+| 503    | `MULTI_ACTION_BUSY`        | (HTTP 503) 멀티 액션 캠페인에서 같은 참여의 앞선 포스트백을 처리 중. 잠시 후 같은 포스트백을 다시 보내면 정상 처리됩니다 |
 | 500    | `INTERNAL_SERVER_ERROR`    | 서버 내부 오류                                                      |
 | 900    | `POSTBACK_PROCESSING_FAILED` | 포스트백 처리 중 알 수 없는 오류 발생                                      |
 
