@@ -52,7 +52,7 @@ sequenceDiagram
 - production API url : https://ad.tip-box.kr/api/v1/reward/offerwall/campaigns
 - test API url : http://dev.qtbit.co.kr:8037/api/v1/reward/offerwall/campaigns
 
-- parameter : channelKey (필수), p (선택), category (선택)
+- parameter : channelKey (필수), p (선택), category (선택), campaignKind (선택)
 
 
 | 항목         | 설명      | 필수 | 비고                                                                         |
@@ -60,6 +60,7 @@ sequenceDiagram
 | channelKey | 매체사 채널 식별키 | O  | 매체 어드민에서 채널 승인 시 발급                                                       |
 | p        | 플랫폼     |    | 기본 값은 전체이며, 구분하여 받을 경우 Android : 1, iOS : 2로 요청                            |
 | category | 카테고리    |    | 기본 값은 전체이며, 구분하여 받을 경우 보험 : 01, 금융 : 02, 자동차보험 : 03, 카드 : 04, 기타 : 99로 요청 |
+| campaignKind | 캠페인 구분 |    | 기본 값은 전체이며, 구분하여 받을 경우 일반 캠페인 : NORMAL, 멀티 액션 캠페인 : MULTI로 요청 (대소문자 구분). 그 외 값은 HTTP 200 + 응답 본문 `status` 400 으로 거부됩니다 |
 
 > `category` 파라미터는 현재 값 체계를 정비 중입니다. 별도 안내 전까지는 전송하지 않는 것을 권장합니다 (전송 시 빈 리스트가 반환될 수 있습니다).
 
@@ -78,10 +79,17 @@ sequenceDiagram
 | camp.bm              | int           | 캠페인 유형                                 | 1: CPA/MISSION, 2: CPE, 3: CPI, 4: CPS, 0: 기타(CPC, CPV, CPM)                                                |
 | camp.type            | string(7)     | 캠페인 문자열 유형                                | MISSION, CPA, CPE, CPI, CPS, CPC, CPV, CPM                                                                  |
 | camp.sub_type        | int     | 캠페인 하위 유형(bm 값이 1인 경우)                 | 0: 기본, 1: 플레이스 저장하기, 2: 퀴즈 맞추기, 3: 스토어상품 찜하기, 4: 스토어 알람받기, 5: 유튜브, 6: SNS                                   |
+| camp.campaign_kind   | string        | 캠페인 구분                                 | NORMAL: 일반 캠페인, MULTI: 멀티 액션 캠페인 (섹션 6 참고). 모든 캠페인에 포함됩니다                                      |
 | camp.answer_type     | int           | 정답 제출 방식                               | *아래 표 참고<br/>예시: 101 저장하기(스크린샷) 102 저장하기(텍스트), 201 퀴즈맞추기(텍스트 쇼핑), 202 퀴즈맞추기(텍스트 장소), ... 601 SNS(인스타그램 팔로우) |
 | camp.package         | string(100)   | 패키지네임 또는 url scheme                    | android: package name, iOS: custom url(CPI 또는 CPE인 경우 제공)                                                   |
-| camp.price           | int           | 캠페인 단가                                 | 매체 채널에 설정된 요율이 적용된 값                                                                                    |
+| camp.price           | int           | 캠페인 단가                                 | 매체 채널에 설정된 요율이 적용된 값. MULTI 캠페인은 항상 0이며, 액션별 금액은 `camp.actions[].price` 를 사용해주세요              |
 | camp.price_dollar    | double        | 캠페인 단가 (USD)                           | 현재 미제공 (항상 0)                                                                                              |
+| camp.actions         | array         | 멀티 액션 캠페인의 액션 목록                       | `campaign_kind` 가 MULTI 인 캠페인에만 포함되며 1개 이상입니다. NORMAL 캠페인에는 키가 없습니다                                |
+| camp.actions[].name  | string        | 액션 이름                                  | 액션 식별값. 콜백의 `eventName` 매크로 값과 같습니다                                                                    |
+| camp.actions[].display_name | string | 액션 표시명                                | 사용자 노출용 이름. 별도 표시명이 없으면 `name` 과 같은 값입니다                                                              |
+| camp.actions[].price | int           | 액션 단가                                  | 매체 채널에 설정된 요율이 적용된 값. 리워드 없이 참여 기록만 남는 액션은 0                                                       |
+| camp.actions[].sort_order | int      | 액션 순서                                  | 값이 없으면 null. 표시 순서는 배열 순서를 따라주세요 (순서값 오름차순, 같으면 등록 순으로 정렬되어 내려옵니다)                              |
+| camp.actions[].prerequisite_required | boolean | 선행 액션 필요 여부                  | true: 바로 앞 순서의 액션을 먼저 완료해야 이 액션의 리워드가 지급됩니다                                                         |
 | camp.rewarddesc      | string(50)    | 캠페인 적립 조건 안내 (불필요한 태그 제거)              | ex) 앱 설치 후 회원가입 완료                                                                                          |
 | camp.raw_rewarddesc  | string(50)    | 캠페인 적립 조건 안내                           | ex) 앱 설치 후 회원가입 완료                                                                                          |
 | camp.joindesc        | string(65535) | 캠페인 참여 방법 안내 (불필요한 태그 제거)              |                                                                                                             |
@@ -142,7 +150,7 @@ camp -> answer_type 세부 항목
 ```json
 {
     "result": 200,
-    "cnt": 2,
+    "cnt": 3,
     "camp": [
         {
           "adGroupId": 415405,
@@ -180,7 +188,8 @@ camp -> answer_type 세부 항목
               "type": 2,
               "url": "https://webapp.superap.io/res/quiz_720-780_1.png"
             }
-          ]
+          ],
+          "campaign_kind": "NORMAL"
         },
         {
             "adGroupId": 405080,
@@ -217,6 +226,60 @@ camp -> answer_type 세부 항목
               {
                 "type": 2,
                 "url": "https://webapp.superap.io/res/place_720-780_2.png"
+              }
+            ],
+            "campaign_kind": "NORMAL"
+        },
+        {
+            "adGroupId": 420117,
+            "os": "ANDROID",
+            "name": "B 쇼핑앱 설치 후 회원가입",
+            "bm": 1,
+            "type": "CPA",
+            "answer_type": null,
+            "sub_type": null,
+            "price": 0,
+            "price_dollar": 0,
+            "rewarddesc": "앱 설치 후 회원가입 완료",
+            "joindesc": "[참여방법]\r\n1. 앱 설치하기\r\n2. 회원가입 완료하기",
+            "raw_rewarddesc": "앱 설치 후 회원가입 완료",
+            "raw_joindesc": "<p>[참여방법]</p><p>1. 앱 설치하기<br>2. 회원가입 완료하기</p>",
+            "totalquantity": 300000,
+            "quantity": 30000,
+            "daily_cap": 0,
+            "enddate": "20240831",
+            "targetcarrier": "",
+            "targetgender": 0,
+            "targetagemin": 0,
+            "targetagemax": 0,
+            "targetpkg": "",
+            "detargetpkg": "",
+            "ad_event_limit": 0,
+            "day_event_limit": 1,
+            "iconurl": "https://example.com/res/shop_icon.png",
+            "ctv": [],
+            "campaign_kind": "MULTI",
+            "actions": [
+              {
+                "name": "install",
+                "display_name": "앱 설치",
+                "price": 100,
+                "sort_order": 1,
+                "prerequisite_required": false
+              },
+              {
+                "name": "signup",
+                "display_name": "회원가입",
+                "price": 300,
+                "sort_order": 2,
+                "prerequisite_required": true
+              },
+              {
+                "name": "detail_view",
+                "display_name": "상품 상세 보기",
+                "price": 0,
+                "sort_order": 3,
+                "prerequisite_required": false
               }
             ]
         }
