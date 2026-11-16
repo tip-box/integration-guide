@@ -182,7 +182,7 @@ https://reward.tip-box.kr/api/postback?clickId=abc123&callbackParam=tx_001&price
 | status | code                       | 설명                                                           |
 |--------|----------------------------|--------------------------------------------------------------|
 | 200    | `OK`                       | 정상 처리 (매체 콜백 성공/실패 여부는 `data.statusCode` 로 확인)               |
-| 400    | `VALIDATION_FAILED`        | 필수 파라미터 누락 (`clickId`, `eventType` 등)                    |
+| 400    | `VALIDATION_FAILED`        | 필수 파라미터 누락 (`clickId` 등)                                 |
 | 400    | `ACTION_NAME_MISSING`      | 멀티 액션 캠페인에서 액션 이름(`eventType`)이 없음. `action` 파라미터만 보낸 경우도 포함 |
 | 400    | `ACTION_NOT_REGISTERED`    | 멀티 액션 캠페인에서 참여 시점에 등록되지 않은 액션 이름 (`message` 에 받은 이름 표시) |
 | 400    | `ACTION_PREREQUISITE_UNMET`| 멀티 액션 캠페인에서 바로 앞 순서 액션이 완료되지 않음 (`message` 에 선행 액션·요청 액션 이름 표시) |
@@ -231,7 +231,7 @@ https://reward.tip-box.kr/api/postback?clickId=abc123&callbackParam=tx_001&price
 {
     "status": 501,
     "code": "DUPLICATE_EVENT",
-    "message": "이미 성공한 conversion 이벤트가 존재합니다."
+    "message": "이미 유효 전환(성공·콜백 실패)으로 처리된 conversion 이벤트가 존재합니다."
 }
 ```
 
