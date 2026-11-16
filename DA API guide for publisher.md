@@ -79,7 +79,7 @@ sequenceDiagram
 | camp.iconurl         | string(255)   | 캠페인의 아이콘 이미지 url                       | DA 캠페인은 아이콘이 없을 수 있으며, 이 경우 null                                                                       |
 | camp.ctv             | array         | 배너 소재 정보                               | 세부 항목 참고. 소재가 없으면 빈 배열                                                                                 |
 | camp.inventory_type  | string        | 배너 유형                                  | FRONT_BANNER, BOX_BANNER, STICKY_BANNER, HOME_NOTICE_BANNER, NONE. inventoryType 을 지정하면 요청한 유형, 지정하지 않으면 캠페인에 등록된 유형. 등록된 유형이 없으면 필드가 생략됩니다 |
-| camp.campaign_kind   | string        | 캠페인 구분                                 | DA 캠페인은 항상 NORMAL (일반 캠페인). 멀티 액션 캠페인(MULTI)은 오퍼월에서만 제공됩니다                                         |
+| camp.campaignKind    | string        | 캠페인 구분                                 | NORMAL: 일반 캠페인, MULTI: 멀티 액션 캠페인. 멀티 액션 캠페인은 오퍼월 상품으로 운영되어 현재 DA 로 제공되는 MULTI 캠페인은 없습니다. 다른 필드와 달리 camelCase 키입니다 |
 
 
 camp -> ctv 세부 항목
@@ -143,7 +143,7 @@ ctv.type 배너 규격
                     "url": "https://cdn.example.com/banner_640-100.png"
                 }
             ],
-            "campaign_kind": "NORMAL"
+            "campaignKind": "NORMAL"
         }
     ]
 }
