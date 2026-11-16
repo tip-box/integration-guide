@@ -144,7 +144,7 @@ assetMapping       : {"icon": "iconurl"}
 | clickId       | string | 캠페인 참여시 전달받은 참여 식별 파라미터 | O  |
 | callbackParam | string | 귀사가 관리하는 트랜잭션 ID                 | O  |
 | price         | int    | 수익금 (원)                          |    |
-| action        | string | 완료된 액션 이름. TIP-BOX와 사전 합의한 액션 이름을 대소문자까지 동일하게 전달합니다 (앞뒤 공백은 제거됩니다). 일반 캠페인에서는 무시됩니다 | 멀티 액션 캠페인은 O |
+| eventType     | string | 완료된 액션 이름. TIP-BOX와 사전 합의한 액션 이름(매체 캠페인 리스트의 `actions[].eventType`)을 대소문자까지 동일하게 전달합니다 (앞뒤 공백은 제거됩니다). `eventName` 또는 `type` 으로 보내도 같은 값으로 처리하며, 여러 개를 보내면 eventType → eventName → type 순으로 하나만 사용합니다. 일반 캠페인에서는 무시됩니다 | 멀티 액션 캠페인은 O |
 
 ### 예시
 
@@ -154,12 +154,12 @@ https://reward.tip-box.kr/api/postback?clickId=abc123&callbackParam=tx_001&price
 
 멀티 액션 캠페인 (액션 이름 `install`)
 ```
-https://reward.tip-box.kr/api/postback?clickId=abc123&callbackParam=tx_001&price=100&action=install
+https://reward.tip-box.kr/api/postback?clickId=abc123&callbackParam=tx_001&price=100&eventType=install
 ```
 
 ### 멀티 액션 캠페인 포스트백
 
-- 멀티 액션 캠페인은 한 참여(같은 `clickId`)에서 액션이 완료될 때마다 `action` 에 액션 이름을 담아 포스트백을 1회씩 보냅니다.
+- 멀티 액션 캠페인은 한 참여(같은 `clickId`)에서 액션이 완료될 때마다 `eventType` 에 액션 이름을 담아 포스트백을 1회씩 보냅니다. `action` 파라미터는 사용하지 않습니다 (보내도 무시되며, `eventType` 이 없으면 `ACTION_NAME_MISSING` 으로 거절됩니다).
 - 같은 액션을 다시 보내면 중복으로 처리되어 지급되지 않습니다 (`DUPLICATE_EVENT`).
 - 선행 액션이 필요한 액션은 바로 앞 순서의 액션이 먼저 처리된 경우에만 지급됩니다. 앞 액션보다 먼저 보내면 거절됩니다 (`VALIDATION_FAILED`).
 - 리워드 없이 기록만 하는 액션도 포스트백을 보낼 수 있습니다. 이 경우 지급·매체 콜백 없이 기록만 되며 `OK` 로 응답합니다 (`data.postbackSent` 는 false).
