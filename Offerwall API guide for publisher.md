@@ -83,17 +83,17 @@ sequenceDiagram
 | camp.bm              | int           | 캠페인 유형                                 | 1: CPA/MISSION, 2: CPE, 3: CPI, 4: CPS, 0: 기타(CPC, CPV, CPM)                                                |
 | camp.type            | string(7)     | 캠페인 문자열 유형                                | MISSION, CPA, CPE, CPI, CPS, CPC, CPV, CPM                                                                  |
 | camp.sub_type        | int     | 캠페인 하위 유형(bm 값이 1인 경우)                 | 0: 기본, 1: 플레이스 저장하기, 2: 퀴즈 맞추기, 3: 스토어상품 찜하기, 4: 스토어 알람받기, 5: 유튜브, 6: SNS                                   |
-| camp.campaign_kind   | string        | 캠페인 구분                                 | NORMAL: 일반 캠페인, MULTI: 멀티 액션 캠페인 (섹션 6 참고). 모든 캠페인에 포함됩니다                                      |
+| camp.campaignKind    | string        | 캠페인 구분                                 | NORMAL: 일반 캠페인, MULTI: 멀티 액션 캠페인 (섹션 6 참고). 모든 캠페인에 포함됩니다. 다른 필드와 달리 camelCase 키입니다              |
 | camp.answer_type     | int           | 정답 제출 방식                               | *아래 표 참고<br/>예시: 101 저장하기(스크린샷) 102 저장하기(텍스트), 201 퀴즈맞추기(텍스트 쇼핑), 202 퀴즈맞추기(텍스트 장소), ... 601 SNS(인스타그램 팔로우) |
 | camp.package         | string(100)   | 패키지네임 또는 url scheme                    | android: package name, iOS: custom url(CPI 또는 CPE인 경우 제공)                                                   |
 | camp.price           | int           | 캠페인 단가                                 | 매체 채널에 설정된 요율이 적용된 값. MULTI 캠페인은 항상 0이며, 액션별 금액은 `camp.actions[].price` 를 사용해주세요              |
 | camp.price_dollar    | double        | 캠페인 단가 (USD)                           | 현재 미제공 (항상 0)                                                                                              |
-| camp.actions         | array         | 멀티 액션 캠페인의 액션 목록                       | `campaign_kind` 가 MULTI 인 캠페인에만 포함되며 1개 이상입니다. NORMAL 캠페인에는 키가 없습니다                                |
-| camp.actions[].name  | string        | 액션 이름                                  | 액션 식별값. 콜백의 `eventName` 매크로 값과 같습니다                                                                    |
-| camp.actions[].display_name | string | 액션 표시명                                | 사용자 노출용 이름. 별도 표시명이 없으면 `name` 과 같은 값입니다                                                              |
+| camp.actions         | array         | 멀티 액션 캠페인의 액션 목록                       | `campaignKind` 가 MULTI 인 캠페인에만 포함되며 1개 이상입니다. NORMAL 캠페인에는 키가 없습니다. 원소의 키는 모두 camelCase 입니다      |
+| camp.actions[].eventType | string    | 액션 이름                                  | 액션 식별값. 광고주 포스트백의 `eventType` 값이며, 콜백의 `eventName` 매크로 값과 같습니다                                    |
+| camp.actions[].displayName | string  | 액션 표시명                                | 사용자 노출용 이름. 별도 표시명이 없으면 `eventType` 과 같은 값입니다                                                         |
 | camp.actions[].price | int           | 액션 단가                                  | 매체 채널에 설정된 요율이 적용된 값. 리워드 없이 참여 기록만 남는 액션은 0                                                       |
-| camp.actions[].sort_order | int      | 액션 순서                                  | 값이 없으면 null. 표시 순서는 배열 순서를 따라주세요 (순서값 오름차순, 같으면 등록 순으로 정렬되어 내려옵니다)                              |
-| camp.actions[].prerequisite_required | boolean | 선행 액션 필요 여부                  | true: 바로 앞 순서의 액션을 먼저 완료해야 이 액션의 리워드가 지급됩니다                                                         |
+| camp.actions[].sortOrder | int       | 액션 순서                                  | 값이 없으면 null. 표시 순서는 배열 순서를 따라주세요 (순서값 오름차순, 같으면 등록 순으로 정렬되어 내려옵니다)                              |
+| camp.actions[].prerequisiteRequired | boolean | 선행 액션 필요 여부                  | true: 바로 앞 순서의 액션을 먼저 완료해야 이 액션의 리워드가 지급됩니다                                                         |
 | camp.rewarddesc      | string(50)    | 캠페인 적립 조건 안내 (불필요한 태그 제거)              | ex) 앱 설치 후 회원가입 완료                                                                                          |
 | camp.raw_rewarddesc  | string(50)    | 캠페인 적립 조건 안내                           | ex) 앱 설치 후 회원가입 완료                                                                                          |
 | camp.joindesc        | string(65535) | 캠페인 참여 방법 안내 (불필요한 태그 제거)              |                                                                                                             |
@@ -193,7 +193,7 @@ camp -> answer_type 세부 항목
               "url": "https://webapp.superap.io/res/quiz_720-780_1.png"
             }
           ],
-          "campaign_kind": "NORMAL"
+          "campaignKind": "NORMAL"
         },
         {
             "adGroupId": 405080,
@@ -232,7 +232,7 @@ camp -> answer_type 세부 항목
                 "url": "https://webapp.superap.io/res/place_720-780_2.png"
               }
             ],
-            "campaign_kind": "NORMAL"
+            "campaignKind": "NORMAL"
         },
         {
             "adGroupId": 420117,
@@ -262,28 +262,28 @@ camp -> answer_type 세부 항목
             "day_event_limit": 1,
             "iconurl": "https://example.com/res/shop_icon.png",
             "ctv": [],
-            "campaign_kind": "MULTI",
+            "campaignKind": "MULTI",
             "actions": [
               {
-                "name": "install",
-                "display_name": "앱 설치",
+                "eventType": "install",
+                "displayName": "앱 설치",
                 "price": 100,
-                "sort_order": 1,
-                "prerequisite_required": false
+                "sortOrder": 1,
+                "prerequisiteRequired": false
               },
               {
-                "name": "signup",
-                "display_name": "회원가입",
+                "eventType": "signup",
+                "displayName": "회원가입",
                 "price": 300,
-                "sort_order": 2,
-                "prerequisite_required": true
+                "sortOrder": 2,
+                "prerequisiteRequired": true
               },
               {
-                "name": "detail_view",
-                "display_name": "상품 상세 보기",
+                "eventType": "detail_view",
+                "displayName": "상품 상세 보기",
                 "price": 0,
-                "sort_order": 3,
-                "prerequisite_required": false
+                "sortOrder": 3,
+                "prerequisiteRequired": false
               }
             ]
         }
@@ -540,7 +540,7 @@ TIP-BOX는 매체사별로 콜백 URL의 파라미터 구성을 동적으로 설
 | adGroupId      | 광고그룹 ID              |
 | adFormat       | 광고 형식 (오퍼월 캠페인은 `offerwall`) |
 | adType         | 광고 유형. 소문자로 전달 (`cpi`, `cpe`, `cpa`, `mission`, `cps`, `cpc`, `cpv`, `cpm`) |
-| eventName      | 지급된 액션 이름. 멀티 액션 캠페인은 `camp.actions[].name` 값 (일반 캠페인은 액션 구분에 사용하지 않으며 내부 이벤트 값이 전달될 수 있습니다) |
+| eventName      | 지급된 액션 이름. 멀티 액션 캠페인은 `camp.actions[].eventType` 값 (일반 캠페인은 액션 구분에 사용하지 않으며 내부 이벤트 값이 전달될 수 있습니다) |
 | eventId        | 지급 건 식별값. 멀티 액션 캠페인은 액션 지급마다 다른 값 (일반 캠페인은 빈 문자열) |
 
 > `eventName`·`eventId` 는 채널 설정 화면의 매크로 목록에 추가되기 전까지는 TIP-BOX 연동 담당자가 매핑을 대신 설정합니다. 멀티 액션 캠페인을 노출하려면 연동 담당자에게 요청해주세요.
@@ -649,7 +649,7 @@ https://publisher.com/callback?uid=user123&click_id=663f1a2b3c4d5e6f&cid=12345&p
 ---
 # 6.멀티 액션 캠페인
 
-- 본 섹션은 캠페인 리스트의 `camp.campaign_kind` 가 `MULTI` 인 캠페인에만 해당하는 안내입니다.
+- 본 섹션은 캠페인 리스트의 `camp.campaignKind` 가 `MULTI` 인 캠페인에만 해당하는 안내입니다.
 
 ### 6-1. 개요
 - 멀티 액션 캠페인은 한 캠페인 안에 여러 단계의 액션(예: 앱 설치 → 회원가입)이 있고, 액션마다 리워드가 따로 지급되는 캠페인입니다.
@@ -665,7 +665,7 @@ https://publisher.com/callback?uid=user123&click_id=663f1a2b3c4d5e6f&cid=12345&p
 지급 규칙
 - 같은 액션은 한 참여에서 1회만 지급됩니다.
 - 리워드 없이 참여 기록만 남는 액션(`camp.actions[].price` 0)은 지급되지 않으며 콜백도 전송되지 않습니다.
-- `prerequisite_required` 가 true 인 액션은 바로 앞 순서의 액션이 먼저 완료된 경우에만 지급됩니다.
+- `prerequisiteRequired` 가 true 인 액션은 바로 앞 순서의 액션이 먼저 완료된 경우에만 지급됩니다.
 - 액션별 수량이 소진되면 해당 액션은 지급되지 않습니다.
 - 액션 구성은 참여 요청 시점 기준으로 적용됩니다. 참여 이후 캠페인의 액션이 추가·변경되어도 이미 참여한 유저에게는 참여 시점의 액션이 적용됩니다.
 
@@ -673,8 +673,8 @@ https://publisher.com/callback?uid=user123&click_id=663f1a2b3c4d5e6f&cid=12345&p
 
 - 콜백 중복 판정은 `clickId` 단독이 아니라 `clickId` + `eventName`(액션 이름)으로 해주세요. `clickId` 만으로 판정하면 두 번째 액션부터의 콜백이 중복으로 처리됩니다. 지급 건 단위 식별값이 필요하면 `eventId` 를 사용할 수 있습니다.
 - 콜백에서 액션을 구분하려면 매크로 매핑에 `eventName`(필요 시 `eventId`)이 포함되어야 합니다. 채널 설정 화면의 매크로 목록에 추가되기 전까지는 TIP-BOX 연동 담당자가 매핑을 대신 설정하므로, 멀티 액션 캠페인을 노출하기 전에 연동 담당자에게 요청해주세요.
-- 유저에게 보여줄 액션 이름은 `display_name` 을 사용하고, `name` 은 콜백의 `eventName` 과 대조하는 식별값으로 사용해주세요.
-- `sort_order` 는 null 일 수 있으므로 액션 표시 순서는 `actions` 배열 순서를 따라주세요.
+- 유저에게 보여줄 액션 이름은 `displayName` 을 사용하고, `eventType` 은 콜백의 `eventName` 과 대조하는 식별값으로 사용해주세요.
+- `sortOrder` 는 null 일 수 있으므로 액션 표시 순서는 `actions` 배열 순서를 따라주세요.
 - `price` 가 0인 액션은 리워드가 없는 단계이므로, 유저에게 리워드 없음을 구분해 표시하는 것을 권장합니다.
 
 ---
