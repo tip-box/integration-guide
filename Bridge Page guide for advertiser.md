@@ -116,42 +116,11 @@ try {
 - postMessage 의 두 번째 인자(targetOrigin)는 반드시 **`https://validator.tip-box.kr`** 로 지정해주세요
 - 위 두 functionName 외의 메시지는 지원하지 않습니다
 
-# 4.ADBC 브릿지 페이지를 이미 연동한 경우
-
-- ADBC 브릿지 가이드(`https://sns.adbc.io`)로 이미 연동하셨다면 메시지 형식은 동일하며, **targetOrigin 만 다릅니다**
-- targetOrigin 이 부모 페이지의 주소와 다르면 브라우저가 **오류 없이 메시지를 버리기 때문에** ADBC 용 코드 그대로는 TIP-BOX 에서 동작하지 않습니다
-- 두 곳 모두 대응하려면 허용 주소마다 한 번씩 전송하면 됩니다 (주소가 맞지 않는 쪽은 브라우저가 무시합니다)
-
-```html
-<script>
-const PARENT_ORIGINS = ["https://validator.tip-box.kr", "https://sns.adbc.io"];
-
-function sendToParent(functionName, args) {
-    if (window === window.parent) return false;   // iframe 이 아니면 전송하지 않음
-    PARENT_ORIGINS.forEach(function (origin) {
-        window.parent.postMessage({ functionName: functionName, args: args }, origin);
-    });
-    return true;
-}
-
-// 미션 참여하러 가기 버튼
-document.getElementById("join-button").addEventListener("click", function () {
-    const landingUrl = "https://test.com/landing_page.html?test=true";
-    if (!sendToParent("api_landing_url", [landingUrl])) {
-        location.href = landingUrl;   // iframe 이 아닐 때만 직접 이동
-    }
-});
-
-// 미션 완료 시
-sendToParent("api_callback", ["success"]);
-</script>
-```
-
-# 5.자주 묻는 문제
+# 4.자주 묻는 문제
 
 | 증상 | 원인 | 조치 |
 |---|---|---|
-| 콘솔에 "메시지가 부모 페이지로 전송되었습니다" 가 찍히는데 아무 일도 일어나지 않음 | targetOrigin 이 `https://validator.tip-box.kr` 가 아님 | targetOrigin 확인 (4번 참고) |
+| 콘솔에 "메시지가 부모 페이지로 전송되었습니다" 가 찍히는데 아무 일도 일어나지 않음 | targetOrigin 이 `https://validator.tip-box.kr` 가 아님 | targetOrigin 을 `https://validator.tip-box.kr` 로 지정 (3번 참고) |
 | TIP-BOX 페이지 안에 귀사 페이지가 빈 화면으로 표시됨 | `X-Frame-Options` / `frame-ancestors` 로 iframe 표시가 차단됨 | Prerequisites 의 헤더 설정 확인 |
 | 버튼을 눌러도 이동하지 않음 | 클릭 핸들러 밖(비동기 이후)에서 메시지를 보냄 | 클릭 핸들러 안에서 바로 전송 |
 | 이동이 두 번 일어남 | 메시지 전송 후 귀사 페이지에서도 직접 이동 | iframe 내부일 때는 직접 이동 제거 |
