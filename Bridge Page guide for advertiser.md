@@ -7,15 +7,20 @@
 - TIP-BOX 페이지는 전달받은 이벤트를 각 매체사가 요구하는 방식(앱 내 이동, 앱 리워드 통보 등)으로 변환해 처리합니다
 - 덕분에 귀사는 매체사별 규격을 몰라도 **아래 두 가지 메시지만** 보내면 됩니다
 
-```
-┌ 매체 앱 ───────────────────────────────────────────┐
-│ ┌ TIP-BOX 페이지 (https://validator.tip-box.kr) ───┐ │
-│ │ ┌ iframe: 귀사 브릿지 페이지 ──────────────────┐ │ │
-│ │ │  [미션 참여하러 가기]  ──postMessage──▶ 1. 미션 참여 이동 │
-│ │ │  (미션 완료)          ──postMessage──▶ 2. 미션 참여 완료 │
-│ │ └─────────────────────────────────────────────┘ │ │
-│ └──────────────────────────────────────────────────┘ │
-└──────────────────────────────────────────────────────┘
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as 사용자
+    participant P as 귀사 브릿지 페이지<br/>(iframe)
+    participant T as TIP-BOX 페이지<br/>(validator.tip-box.kr)
+    participant M as 매체 앱
+    U->>P: '미션 참여하러 가기' 클릭
+    P->>T: postMessage<br/>api_landing_url(랜딩 URL)
+    T->>M: 매체 규격에 맞춰 랜딩 이동
+    Note over U,M: 사용자가 미션 수행
+    P->>T: postMessage<br/>api_callback("success")
+    T->>M: 미션 완료 통보
+    Note over P,M: 리워드 지급 실적은 별도로 서버 포스트백 전송
 ```
 
 ### Prerequisites
