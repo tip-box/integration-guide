@@ -8,6 +8,7 @@
 ## For Advertiser
 - Reward Campaign API guide [[kor]](Reward%20Campaign%20API%20guide%20for%20advertiser.md)
 - TIP-BOX Tracker script integration guide [[kor]](CPA%20script%20integration%20guide%20for%20Advertiser.md)
+- Bridge Page guide [[kor]](Bridge%20Page%20guide%20for%20advertiser.md)
 
 
 ## Authors
