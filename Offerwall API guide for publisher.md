@@ -301,7 +301,7 @@ camp -> answer_type 세부 항목
 ### 요청
 - method : GET
 - production API url : https://reward.tip-box.kr/api/impression
-- test API url : https://dev.qtbit.co.kr:8436/api/impression
+- test API url : https://dev-pb.qtbit.co.kr/api/impression
 
 > **매크로 매핑 기반 파라미터 전달**
 >
@@ -370,7 +370,7 @@ camp -> answer_type 세부 항목
 ### 요청
 - method : GET
 - production API url : https://reward.tip-box.kr/api/participate
-- test API url : https://dev.qtbit.co.kr:8436/api/participate
+- test API url : https://dev-pb.qtbit.co.kr/api/participate
 
 > **매크로 매핑 기반 파라미터 전달**
 >
@@ -465,7 +465,7 @@ CPI 전환은 매체사가 설치 완료를 통보하는 방식으로 인정됩�
 #### 요청
 - method : GET
 - production API url : https://reward.tip-box.kr/api/participate/complete
-- test API url : https://dev.qtbit.co.kr:8436/api/participate/complete
+- test API url : https://dev-pb.qtbit.co.kr/api/participate/complete
 
 | 항목         | 형태     | 필수 | 설명                                                      |
 |------------|--------|----|---------------------------------------------------------|

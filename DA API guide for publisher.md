@@ -166,7 +166,7 @@ ctv.type 배너 규격
 ### 요청
 - method : GET
 - production API url : https://reward.tip-box.kr/api/impression
-- test API url : https://dev.qtbit.co.kr:8436/api/impression
+- test API url : https://dev-pb.qtbit.co.kr/api/impression
 
 > **매크로 매핑 기반 파라미터 전달**
 >
@@ -240,7 +240,7 @@ https://reward.tip-box.kr/api/impression?channelKey={channelKey}&uid=user123&ad=
 ### 요청
 - method : GET
 - production API url : https://reward.tip-box.kr/api/participate
-- test API url : https://dev.qtbit.co.kr:8436/api/participate
+- test API url : https://dev-pb.qtbit.co.kr/api/participate
 
 > **매크로 매핑 기반 파라미터 전달**
 >
