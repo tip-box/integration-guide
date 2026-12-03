@@ -4,8 +4,7 @@
 
 - 본 가이드는 TIP-BOX가 **매체사 서버로 보내는 실적 포스트백(S2S 콜백)** 의 수신 방법을 설명합니다
 - 사용자가 캠페인을 완료하면 TIP-BOX가 매체사 서버로 적립 요청을 보내고, 매체사는 이를 받아 유저에게 리워드를 지급합니다 (폐사에서 직접 적립 처리하지 않습니다)
-- 캠페인 조회·참여 요청 등 API 연동은 [Offerwall API guide for publisher](Offerwall%20API%20guide%20for%20publisher.md), [DA API guide for publisher](DA%20API%20guide%20for%20publisher.md) 를 참고해주세요
-- 매크로 목록과 매핑 방식은 오퍼월 가이드의 [5.실적 전송 (콜백)](Offerwall%20API%20guide%20for%20publisher.md) 에 있으며, 본 문서에서는 반복하지 않습니다
+- 콜백 매크로 목록·매핑 방식, 멀티 액션 캠페인 규칙, 테스트에 필요한 참여 요청·CPI 완료 API까지 본 문서에 모두 포함되어 있어 이 문서만으로 포스트백 수신을 연동할 수 있습니다
 
 ### 연동 흐름도
 
@@ -52,7 +51,7 @@ sequenceDiagram
 | POST | FORM | 매크로 매핑 결과를 `application/x-www-form-urlencoded` 본문(`key1=val1&key2=val2`)으로 전송합니다. URL에는 쿼리스트링이 붙지 않습니다 |
 | POST | JSON | 매크로 매핑 결과를 `application/json` 본문으로 전송합니다. URL에는 쿼리스트링이 붙지 않습니다 |
 
-- 파라미터명·값 구성은 채널의 **매크로 매핑**을 따릅니다 (매핑 방식은 오퍼월 가이드 [동적 매크로 매핑 방식](Offerwall%20API%20guide%20for%20publisher.md) 참고)
+- 파라미터명·값 구성은 채널의 **매크로 매핑**을 따릅니다 (매크로 목록과 매핑 방식은 [2-4. 콜백 매크로](#2-4-콜백-매크로) 참고)
 - 쿼리스트링·FORM 본문의 파라미터명과 값은 UTF-8 URL 인코딩되어 전송됩니다
 - JSON 본문의 값은 숫자형 매크로(금액 등)도 **모두 문자열**로 전송됩니다. 예: `{"uid":"user123","price":"100"}`
 - 매크로 매핑에 없는 매크로는 전송되지 않으며, 매핑했지만 값이 없는 매크로는 빈 문자열(금액 매크로는 `0`)로 전송됩니다
@@ -69,6 +68,142 @@ sequenceDiagram
 - 콜백 URL은 `http` / `https` 만 허용됩니다
 - 사설·루프백·링크로컬 등 내부 대역의 IP 주소는 전송이 차단됩니다. 외부에서 접근 가능한 공개 호스트를 등록해주세요
 - 고정 IP 경유 전송 옵션이 필요하면 TIP-BOX 연동 담당자에게 요청해주세요
+
+### 2-4. 콜백 매크로
+
+TIP-BOX는 매체사별로 콜백 URL의 파라미터 구성을 동적으로 설정할 수 있습니다.
+매체사의 콜백 URL과 매크로 매핑은 매체 어드민의 **채널 관리 > 매크로 설정**에서 설정하며, 아래의 매크로를 사용할 수 있습니다.
+
+> 매체사의 기존 콜백 스펙에 맞추어 파라미터명과 값을 자유롭게 매핑할 수 있습니다.
+
+![매체 어드민 매크로 설정 화면](asset/admin-macro-setting.png)
+
+#### 사용 가능한 매크로 목록
+
+**식별 정보**
+
+| 매크로명        | 설명                    |
+|---------------|-----------------------|
+| clickId       | 클릭 트래킹 ID            |
+| userId        | 참여 유저 식별값             |
+| affiliateId   | 하위 매체 아이디             |
+| mediaId       | 매체 계정 ID              |
+| deviceAdid    | 광고 식별자 (ADID/IDFA)    |
+| callbackParam | 매체사 정의 파라미터           |
+
+**캠페인 정보**
+
+| 매크로명          | 설명                   |
+|----------------|----------------------|
+| campaignId     | 캠페인 ID               |
+| adGroupId      | 광고그룹 ID              |
+| adFormat       | 광고 형식 (오퍼월 캠페인은 `offerwall`) |
+| adType         | 광고 유형. 소문자로 전달 (`cpi`, `cpe`, `cpa`, `mission`, `cps`, `cpc`, `cpv`, `cpm`) |
+| eventName      | 지급된 액션 이름. 멀티 액션 캠페인은 `camp.actions[].eventType` 값 (일반 캠페인은 액션 구분에 사용하지 않으며 내부 이벤트 값이 전달될 수 있습니다) |
+| eventId        | 지급 건 식별값. 멀티 액션 캠페인은 액션 지급마다 다른 값 (일반 캠페인은 빈 문자열) |
+
+> `eventName`·`eventId` 는 채널 설정 화면의 매크로 목록에 추가되기 전까지는 TIP-BOX 연동 담당자가 매핑을 대신 설정합니다. 멀티 액션 캠페인을 노출하려면 연동 담당자에게 요청해주세요.
+
+**금액 정보**
+
+| 매크로명          | 설명           |
+|----------------|--------------|
+| mediaPrice    | 매체 지급액       |
+| profit         | 매체 수익        |
+| userPrice      | 유저 지급액 (원) |
+| userPoint      | 유저 포인트    |
+
+- 멀티 액션 캠페인의 금액 매크로는 해당 콜백에서 지급된 액션의 금액 기준으로 전달됩니다.
+
+**디바이스 정보**
+
+| 매크로명         | 설명                   |
+|---------------|----------------------|
+| ip            | 참여 단말기 IP             |
+| osType        | OS 유형 (ANDROID, IOS)  |
+| platform      | OS 유형 (osType 과 동일한 값) |
+| osVersion     | OS 버전                |
+| deviceModel   | 단말기 모델               |
+| deviceBrand   | 단말기 제조사              |
+| deviceCarrier | 통신사 (`KT`, `LGU_PLUS`, `SKT`) |
+| deviceNetwork | 네트워크 타입 (`NETWORK_3G`, `NETWORK_4G`, `NETWORK_5G`, `WIFI`) |
+| userAgent     | User-Agent            |
+
+**유저 정보**
+
+| 매크로명   | 설명     |
+|---------|--------|
+| age     | 유저 연령 (참여 요청 시 전달한 값) |
+| gender  | 유저 성별 (참여 요청 시 전달한 값) |
+
+**기타**
+
+| 매크로명           | 설명                   |
+|-----------------|----------------------|
+| clickTimestamp   | 클릭 시각 (KST epoch)   |
+
+- 값이 없는 매크로는 빈 문자열로 전달됩니다 (금액 매크로는 `0`).
+
+#### 동적 매크로 매핑 방식
+
+매크로 매핑은 JSON 형태로 설정되며, 두 가지 방식을 지원합니다.
+
+**1) 단순 매핑** : 매크로 값을 그대로 파라미터에 전달
+
+```json
+{
+  "userId": "uid",
+  "clickId": "click_id",
+  "profit": "pft"
+}
+```
+- 형식 : `"매크로명": "파라미터명"`
+- 위 설정시 콜백 URL에 `uid={userId값}&click_id={clickId값}&pft={profit값}` 형태로 전달됩니다
+
+**2) 열거형 매핑** : 매크로 값을 매체사에서 사용하는 코드값으로 변환하여 전달
+
+```json
+{
+  "osType": {
+    "paramName": "os",
+    "values": {
+      "IOS": "1",
+      "ANDROID": "2"
+    }
+  }
+}
+```
+- 형식 : `"매크로명": { "paramName": "파라미터명", "values": { "원래값": "변환값" } }`
+- 위 설정시 OS가 IOS인 경우 `os=1`, ANDROID인 경우 `os=2`로 전달됩니다
+
+#### 동적 매크로 설정 예시
+
+아래는 매체사 콜백 URL과 매크로 매핑의 전체 예시입니다.
+
+**콜백 URL** : `https://publisher.com/callback`
+
+**매크로 매핑 설정** :
+```json
+{
+  "userId": "uid",
+  "clickId": "click_id",
+  "campaignId": "cid",
+  "mediaPrice": "price",
+  "callbackParam": "cb",
+  "osType": {
+    "paramName": "os",
+    "values": {
+      "IOS": "1",
+      "ANDROID": "2"
+    }
+  }
+}
+```
+
+**실제 전송되는 콜백 URL** :
+```
+https://publisher.com/callback?uid=user123&click_id=663f1a2b3c4d5e6f&cid=12345&price=100&cb=my_param&os=2
+```
 
 ---
 # 3.응답과 재처리
@@ -104,7 +239,40 @@ sequenceDiagram
 ---
 # 4.멀티 액션 캠페인
 
-멀티 액션 캠페인(`camp.campaignKind` 가 `MULTI`)의 콜백은 일반 캠페인과 아래가 다릅니다. 캠페인 구성과 지급 규칙은 오퍼월 가이드의 [6.멀티 액션 캠페인](Offerwall%20API%20guide%20for%20publisher.md) 을 참고해주세요.
+멀티 액션 캠페인은 캠페인 리스트의 `camp.campaignKind` 가 `MULTI` 인 캠페인에만 해당합니다.
+
+### 4-1. 개요
+- 멀티 액션 캠페인은 한 캠페인 안에 여러 단계의 액션(예: 앱 설치 → 회원가입)이 있고, 액션마다 리워드가 따로 지급되는 캠페인입니다.
+- 액션 목록과 액션별 금액은 캠페인 리스트 응답의 `camp.actions` 로 전달됩니다. 캠페인 단위 금액 `camp.price` 는 항상 0입니다.
+- 참여 요청은 일반 캠페인과 동일하게 캠페인 참여 요청 API([5-2](#5-2-캠페인-참여-요청-api))를 1회 호출합니다. 액션마다 참여 요청을 다시 보내지 않습니다.
+
+#### 캠페인 리스트 응답의 멀티 액션 필드
+
+| 항목 | 형태 | 설명 | 비고 |
+|------|------|------|------|
+| camp.campaignKind | string | 캠페인 구분 | NORMAL: 일반 캠페인, MULTI: 멀티 액션 캠페인 (본 문서 4절 참고). 모든 캠페인에 포함됩니다. 다른 필드와 달리 camelCase 키입니다 |
+| camp.price | int | 캠페인 단가 | 매체 채널에 설정된 요율이 적용된 값. MULTI 캠페인은 항상 0이며, 액션별 금액은 `camp.actions[].price` 를 사용해주세요 |
+| camp.actions | array | 멀티 액션 캠페인의 액션 목록 | `campaignKind` 가 MULTI 인 캠페인에만 포함되며 1개 이상입니다. NORMAL 캠페인에는 키가 없습니다. 원소의 키는 모두 camelCase 입니다 |
+| camp.actions[].eventType | string | 액션 이름 | 액션 식별값. 광고주 포스트백의 `eventType` 값이며, 콜백의 `eventName` 매크로 값과 같습니다 |
+| camp.actions[].displayName | string | 액션 표시명 | 사용자 노출용 이름. 별도 표시명이 없으면 `eventType` 과 같은 값입니다 |
+| camp.actions[].price | int | 액션 단가 | 매체 채널에 설정된 요율이 적용된 값. 리워드 없이 참여 기록만 남는 액션은 0 |
+| camp.actions[].sortOrder | int | 액션 순서 | 값이 없으면 null. 표시 순서는 배열 순서를 따라주세요 (순서값 오름차순, 같으면 등록 순으로 정렬되어 내려옵니다) |
+| camp.actions[].prerequisiteRequired | boolean | 선행 액션 필요 여부 | true: 바로 앞 순서의 액션을 먼저 완료해야 이 액션의 리워드가 지급됩니다 |
+
+### 4-2. 참여·지급 흐름
+
+1. 매체사가 캠페인 참여 요청 API([5-2](#5-2-캠페인-참여-요청-api))를 호출해 `clickId` 를 받습니다.
+2. 유저가 액션을 완료할 때마다 광고주가 TIP-BOX로 액션별 실적을 통보합니다.
+3. TIP-BOX가 지급 조건을 확인한 뒤, 액션이 지급될 때마다 매체사 서버로 콜백을 1회씩 보냅니다. 따라서 같은 `clickId` 로 콜백이 여러 번 전송됩니다.
+
+지급 규칙
+- 같은 액션은 한 참여에서 1회만 지급됩니다.
+- 리워드 없이 참여 기록만 남는 액션(`camp.actions[].price` 0)은 지급되지 않으며 콜백도 전송되지 않습니다.
+- `prerequisiteRequired` 가 true 인 액션은 바로 앞 순서의 액션이 먼저 완료된 경우에만 지급됩니다.
+- 액션별 수량이 소진되면 해당 액션은 지급되지 않습니다.
+- 액션 구성은 참여 요청 시점 기준으로 적용됩니다. 참여 이후 캠페인의 액션이 추가·변경되어도 이미 참여한 유저에게는 참여 시점의 액션이 적용됩니다.
+
+### 4-3. 일반 캠페인과의 콜백 차이
 
 | 항목 | 일반 캠페인 | 멀티 액션 캠페인 |
 |------|-------------|------------------|
@@ -118,17 +286,164 @@ sequenceDiagram
 - 같은 액션의 콜백은 **성공(2xx) 확정 이후 다시 전송되지 않습니다**. 실패한 액션은 재발송할 수 있도록 열려 있으며, 같은 액션의 콜백이 동시에 전송 중이면 중복 전송되지 않습니다
 - 리워드가 없는 액션(`price` 0)은 지급되지 않아 콜백도 전송되지 않습니다
 
+### 4-4. 매체사 구현 체크리스트
+
+- 콜백 중복 판정은 `clickId` 단독이 아니라 `clickId` + `eventName`(액션 이름)으로 해주세요. `clickId` 만으로 판정하면 두 번째 액션부터의 콜백이 중복으로 처리됩니다. 지급 건 단위 식별값이 필요하면 `eventId` 를 사용할 수 있습니다.
+- 콜백에서 액션을 구분하려면 매크로 매핑에 `eventName`(필요 시 `eventId`)이 포함되어야 합니다. 채널 설정 화면의 매크로 목록에 추가되기 전까지는 TIP-BOX 연동 담당자가 매핑을 대신 설정하므로, 멀티 액션 캠페인을 노출하기 전에 연동 담당자에게 요청해주세요.
+- 유저에게 보여줄 액션 이름은 `displayName` 을 사용하고, `eventType` 은 콜백의 `eventName` 과 대조하는 식별값으로 사용해주세요.
+- `sortOrder` 는 null 일 수 있으므로 액션 표시 순서는 `actions` 배열 순서를 따라주세요.
+- `price` 가 0인 액션은 리워드가 없는 단계이므로, 유저에게 리워드 없음을 구분해 표시하는 것을 권장합니다.
+
 ---
 # 5.테스트 방법
 
-- 개발 환경의 channelKey 로 채널을 등록하고 콜백 URL·매크로 매핑을 설정합니다
-- 설정한 채널로 참여 요청 API를 호출해 `clickId` 를 발급받습니다 (오퍼월 가이드 [3.캠페인 참여 요청 API](Offerwall%20API%20guide%20for%20publisher.md) 의 test API url 사용)
-- 설치형(CPI) 캠페인은 [4-3. 설치형(CPI) 참여 완료 API](Offerwall%20API%20guide%20for%20publisher.md) 를 호출해 전환 확정 → 콜백 수신까지 확인할 수 있습니다
-- 수신 서버에서 아래를 확인해주세요
-  - 메서드(GET/POST)와 본문 형식이 채널 설정과 같은지
-  - 매크로 매핑한 파라미터명·값이 의도대로 도착하는지 (특히 `callbackParam`, `clickId`, 금액)
-  - 2xx 로 응답했을 때 중복 호출 없이 한 번만 도착하는지
-- 멀티 액션 캠페인은 액션별로 콜백이 도착하고 `eventName` 이 `camp.actions[].eventType` 과 일치하는지 확인해주세요
+개발 환경의 channelKey 로 채널을 등록하고 콜백 URL·매크로 매핑을 설정한 뒤 아래 순서로 확인합니다.
+
+### 5-1. 테스트 순서
+
+1. 설정한 채널로 캠페인 참여 요청 API([5-2](#5-2-캠페인-참여-요청-api))를 호출해 `clickId` 를 발급받습니다
+2. 설치형(CPI) 캠페인은 CPI 완료 API([5-3](#5-3-설치형cpi-참여-완료-api))를 호출해 전환 확정 → 콜백 수신까지 확인할 수 있습니다
+3. 수신 서버에서 아래를 확인해주세요
+   - 메서드(GET/POST)와 본문 형식이 채널 설정과 같은지
+   - 매크로 매핑한 파라미터명·값이 의도대로 도착하는지 (특히 `callbackParam`, `clickId`, 금액)
+   - 2xx 로 응답했을 때 중복 호출 없이 한 번만 도착하는지
+4. 멀티 액션 캠페인은 액션별로 콜백이 도착하고 `eventName` 이 `camp.actions[].eventType` 과 일치하는지 확인해주세요
+
+### 5-2. 캠페인 참여 요청 API
+
+#### 요청
+- method : GET
+- test API url : https://dev-pb.qtbit.co.kr/api/participate
+
+> **매크로 매핑 기반 파라미터 전달**
+>
+> 참여 요청 API는 콜백과 동일하게 매체 어드민의 **채널 관리 > 매크로 설정**에서 구성한 매크로 매핑에 따라 파라미터가 처리됩니다.
+> 매체사는 자사 시스템의 파라미터명으로 값을 전달하면, TIP-BOX가 매크로 매핑 설정에 따라 내부 필드로 자동 변환합니다.
+>
+> 예를 들어, 매크로 매핑에서 `"userId": "uid"` 로 설정한 경우:
+> ```
+> /api/participate?channelKey=xxx&uid=user123&adGroupId=415405&...
+> ```
+> `uid` 파라미터가 내부적으로 `userId`로 매핑됩니다.
+
+##### 필수 파라미터
+
+아래는 내부적으로 매핑되어야 하는 필수 필드 목록입니다. 실제 Query Parameter명은 매크로 매핑 설정에 따라 달라질 수 있습니다.
+
+| 항목         | 형태     | 필수 | 설명                                                   |
+|------------|--------|----|------------------------------------------------------|
+| channelKey | string | O  | 매체사 채널 식별키 (매체 어드민에서 발급). 매크로 매핑 대상이 아닌 고정 파라미터입니다   |
+| userId     | string | O  | 참여 유저 식별값                                            |
+| adGroupId  | long   | O  | 광고 식별값 |
+| osType     | string | O  | 모바일 OS (ANDROID, IOS). adGroupId와 함께 광고 조회에 사용되며, 누락 시 광고를 찾을 수 없습니다 |
+| callbackParam | string | O | 매체사 정의 파라미터. 포스트백(콜백)을 통해 다시 전달받을 수 있는 값입니다. 매크로 매핑이 설정된 채널은 값이 비어 있으면 요청이 거부됩니다 |
+| ip         | string | O  | 참여 단말기 IP                                            |
+| deviceAdid | string | O  | 광고 식별자 (Android: ADID, iOS: IDFA)                    |
+
+##### 선택 파라미터
+
+| 항목            | 형태      | 설명                              | 비고                                              |
+|---------------|---------|----------------------------------|---------------------------------------------------|
+| impressionId  | string  | 노출 식별값                         | 노출 추적 API 응답의 `impressionId`. 매크로 매핑 대상이 아니며 파라미터명 `impressionId` 그대로 전달합니다 |
+| osVersion     | string  | OS 버전                           |                                                   |
+| deviceModel   | string  | 단말기 모델                          |                                                   |
+| deviceBrand   | string  | 단말기 제조사                         |                                                   |
+| deviceNetwork | string  | 네트워크 타입                         | 3G, 4G, 5G, WIFI                                  |
+| deviceCarrier | string  | 통신사                             | SKT, KT, LGU+                                    |
+| userAgent     | string  | User-Agent                       |                                                   |
+| affiliateId   | string  | 하위 매체 아이디                       |                                                   |
+| age           | int     | 유저 연령 정보                        | 연령 타겟팅 캠페인일 경우 필수                                |
+| gender        | int     | 유저 성별 정보                        | 0: 모름, 1: 남자, 2: 여자. 성별 타겟팅 캠페인일 경우 필수           |
+
+#### 응답
+| 항목              | 형태     | 설명              |
+|-----------------|--------|-----------------|
+| status          | int    | HTTP 상태 코드      |
+| code            | string | 응답 코드           |
+| message         | string | 응답 메시지          |
+| data.landingUrl | string | 캠페인 랜딩 URL      |
+| data.clickId    | string | 클릭 식별값          |
+| data.needsComplete | boolean | CPI 완료 통보([5-3](#5-3-설치형cpi-참여-완료-api)) 호출 필요 여부 |
+
+##### 응답 예시
+```json
+{
+    "status": 200,
+    "code": "OK",
+    "message": "ok",
+    "data": {
+        "landingUrl": "https://example.com/campaign/landing?click_id=abc123",
+        "clickId": "abc123",
+        "needsComplete": false
+    }
+}
+```
+
+> 에러가 발생해도 HTTP 상태 코드는 200으로 응답하며, 응답 본문의 `status`·`code` 로 결과를 구분합니다. 이 경우 `data` 는 내려가지 않습니다. 코드 목록은 아래 result code 를 참고해주세요.
+
+### 5-3. 설치형(CPI) 참여 완료 API
+
+- 매체사가 CPI 설치 완료를 TIP-BOX로 통보하는 API입니다.
+- **본 API의 200 응답은 "완료 통보 접수됨"을 의미하며, 리워드 적립 완료를 보장하지 않습니다.** 실제 적립은 되돌아오는 인바운드 포스트백 → 매체사 콜백(본 문서 1절)을 통해 처리됩니다.
+
+#### 요청
+- method : GET
+- test API url : https://dev-pb.qtbit.co.kr/api/participate/complete
+
+| 항목         | 형태     | 필수 | 설명                                                      |
+|------------|--------|----|---------------------------------------------------------|
+| channelKey | string | O  | 매체사 채널 식별키                                              |
+| clickId    | string | O  | 완료 대상 참여 ID. 5-2 참여 요청 응답의 `clickId` 값을 그대로 사용합니다     |
+
+#### 응답
+| 항목      | 형태     | 설명                    |
+|---------|--------|-----------------------|
+| status  | int    | HTTP 상태 코드            |
+| code    | string | 응답 코드                 |
+| message | string | 응답 메시지                |
+
+##### 응답 예시
+```json
+// 완료 통보 접수 (성공 또는 멱등)
+{
+    "status": 200,
+    "code": "ACCEPTED",
+    "message": "완료 통보가 접수되었습니다."
+}
+```
+```json
+// 완료 통보 실패
+{
+    "status": 900,
+    "code": "COMPLETE_FAILED",
+    "message": "완료 통보에 실패했습니다."
+}
+```
+
+> **에러 응답**
+> - 400 : 비-CPI 광고 등 잘못된 요청
+> - 405 : 매체/참여를 찾을 수 없음 (유효하지 않은 clickId 포함)
+
+### 5-4. result code
+
+- 캠페인 참여 요청 API의 `status`(또는 `result`)로 반환되는 코드 목록입니다
+- CPI 완료 API는 5-3 에 명시된 `code`(ACCEPTED / COMPLETE_FAILED)와 HTTP 상태 코드를 따릅니다
+
+| 항목  | 내용           |
+|-----|--------------|
+| 200 | 성공           |
+| 300 | 검토중으로 적립 대기  |
+| 400 | 잘못된 요청       |
+| 401 | 등록되지 않은 매체   |
+| 402 | 유저 정보 오류     |
+| 403 | 캠페인 정보 오류    |
+| 405 | 참여 이력 오류     |
+| 406 | 매체 오류        |
+| 407 | 타겟팅 매칭 실패    |
+| 500 | 종료된 캠페인      |
+| 501 | 중복 참여        |
+| 502 | 참여할 수 없는 캠페인 |
+| 900 | 시스템 오류       |
 
 ---
 ## 공통
