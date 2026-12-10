@@ -251,7 +251,8 @@ https://publisher.com/callback?uid=user123&click_id=663f1a2b3c4d5e6f&cid=12345&p
 | 항목 | 형태 | 설명 | 비고 |
 |------|------|------|------|
 | camp.campaignKind | string | 캠페인 구분 | NORMAL: 일반 캠페인, MULTI: 멀티 액션 캠페인 (본 문서 4절 참고). 모든 캠페인에 포함됩니다. 다른 필드와 달리 camelCase 키입니다 |
-| camp.price | int | 캠페인 단가 | 매체 채널에 설정된 요율이 적용된 값. MULTI 캠페인은 항상 0이며, 액션별 금액은 `camp.actions[].price` 를 사용해주세요 |
+| camp.price | int | 캠페인 단가 (매체 단가) | 매체 채널에 설정된 요율이 적용된 값. MULTI 캠페인은 항상 0이며, 액션별 금액은 `camp.actions[].price` 를 사용해주세요 |
+| camp.user_price | int | 유저 단가 | 유저에게 돌아가는 단가. 채널 설정 비율을 적용한 값이며, 채널 종류에 따라 다를 수 있습니다. MULTI 캠페인은 항상 0 |
 | camp.actions | array | 멀티 액션 캠페인의 액션 목록 | `campaignKind` 가 MULTI 인 캠페인에만 포함되며 1개 이상입니다. NORMAL 캠페인에는 키가 없습니다. 원소의 키는 모두 camelCase 입니다 |
 | camp.actions[].eventType | string | 액션 이름 | 액션 식별값. 광고주 포스트백의 `eventType` 값이며, 콜백의 `eventName` 매크로 값과 같습니다 |
 | camp.actions[].displayName | string | 액션 표시명 | 사용자 노출용 이름. 별도 표시명이 없으면 `eventType` 과 같은 값입니다 |

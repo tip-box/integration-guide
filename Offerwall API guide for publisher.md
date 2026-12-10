@@ -86,7 +86,8 @@ sequenceDiagram
 | camp.campaignKind    | string        | 캠페인 구분                                 | NORMAL: 일반 캠페인, MULTI: 멀티 액션 캠페인 (섹션 6 참고). 모든 캠페인에 포함됩니다. 다른 필드와 달리 camelCase 키입니다              |
 | camp.answer_type     | int           | 정답 제출 방식                               | *아래 표 참고<br/>예시: 101 저장하기(스크린샷) 102 저장하기(텍스트), 201 퀴즈맞추기(텍스트 쇼핑), 202 퀴즈맞추기(텍스트 장소), ... 601 SNS(인스타그램 팔로우) |
 | camp.package         | string(100)   | 패키지네임 또는 url scheme                    | android: package name, iOS: custom url(CPI 또는 CPE인 경우 제공)                                                   |
-| camp.price           | int           | 캠페인 단가                                 | 매체 채널에 설정된 요율이 적용된 값. MULTI 캠페인은 항상 0이며, 액션별 금액은 `camp.actions[].price` 를 사용해주세요              |
+| camp.price           | int           | 캠페인 단가 (매체 단가)                        | 매체 채널에 설정된 요율이 적용된 값. MULTI 캠페인은 항상 0이며, 액션별 금액은 `camp.actions[].price` 를 사용해주세요              |
+| camp.user_price      | int           | 유저 단가                                  | 유저에게 돌아가는 단가. 채널 설정 비율을 적용한 값이며, 채널 종류에 따라 다를 수 있습니다. MULTI 캠페인은 항상 0 |
 | camp.price_dollar    | double        | 캠페인 단가 (USD)                           | 현재 미제공 (항상 0)                                                                                              |
 | camp.actions         | array         | 멀티 액션 캠페인의 액션 목록                       | `campaignKind` 가 MULTI 인 캠페인에만 포함되며 1개 이상입니다. NORMAL 캠페인에는 키가 없습니다. 원소의 키는 모두 camelCase 입니다      |
 | camp.actions[].eventType | string    | 액션 이름                                  | 액션 식별값. 광고주 포스트백의 `eventType` 값이며, 콜백의 `eventName` 매크로 값과 같습니다                                    |
@@ -165,6 +166,7 @@ camp -> answer_type 세부 항목
           "answer_type": 201,
           "sub_type": 2,
           "price": 20,
+          "user_price": 16,
           "price_dollar": 0,
           "rewarddesc": "퀴즈 정답 입력하기",
           "joindesc": "[참여방법]\r\n1. 미션 페이지 클릭하기\r\n2. 강남역 맛집 우대포 강남역점 육회 <- 복사하기, \r\n3. 붙여넣기 후 해당 플레이스 클릭 -> 주변 -> 명소 클릭\r\n4. {명소} 1번째 장소는? 단어를 입력 하면 완료!\r\n\r\n\r\n[주의사항] \r\n이미 참여한 이력이 있다면 리워드가 지급되지 않을 수 있습니다. \r\nWIFI가 아닌 환경에서는 데이터 이용료가 발생할 수 있습니다.",
@@ -204,6 +206,7 @@ camp -> answer_type 세부 항목
             "answer_type": 101,
             "sub_type": 1,
             "price": 19,
+            "user_price": 15,
             "price_dollar": 0,
             "rewarddesc": "플레이스 저장하기",
             "joindesc": "[참여방법]\r\n1. 미션 페이지 클릭 -> 플레이스 더보기 클릭 후\r\n2. 홈 메뉴에서 플레이스 저장 하고 저장된 화면 캡쳐하기 \r\n3. 돌아와서 캡쳐화면 업로드 하면 완료! \r\n\r\n\r\n\r\n\r\n[주의사항]\r\n이미 참여한 이력이 있다면 리워드가 지급되지 않을 수 있습니다.\r\nWIFI가 아닌 환경에서는 데이터 이용료가 발생할 수 있습니다.",
@@ -243,6 +246,7 @@ camp -> answer_type 세부 항목
             "answer_type": null,
             "sub_type": null,
             "price": 0,
+            "user_price": 0,
             "price_dollar": 0,
             "rewarddesc": "앱 설치 후 회원가입 완료",
             "joindesc": "[참여방법]\r\n1. 앱 설치하기\r\n2. 회원가입 완료하기",
