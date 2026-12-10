@@ -256,7 +256,8 @@ https://publisher.com/callback?uid=user123&click_id=663f1a2b3c4d5e6f&cid=12345&p
 | camp.actions | array | 멀티 액션 캠페인의 액션 목록 | `campaignKind` 가 MULTI 인 캠페인에만 포함되며 1개 이상입니다. NORMAL 캠페인에는 키가 없습니다. 원소의 키는 모두 camelCase 입니다 |
 | camp.actions[].eventType | string | 액션 이름 | 액션 식별값. 광고주 포스트백의 `eventType` 값이며, 콜백의 `eventName` 매크로 값과 같습니다 |
 | camp.actions[].displayName | string | 액션 표시명 | 사용자 노출용 이름. 별도 표시명이 없으면 `eventType` 과 같은 값입니다 |
-| camp.actions[].price | int | 액션 단가 | 매체 채널에 설정된 요율이 적용된 값. 리워드 없이 참여 기록만 남는 액션은 0 |
+| camp.actions[].price | int | 액션 단가 (매체 단가) | 매체 채널에 설정된 요율이 적용된 값. 리워드 없이 참여 기록만 남는 액션은 0 |
+| camp.actions[].user_price | int | 액션 유저 단가 | 유저에게 돌아가는 단가. 채널 설정 비율을 적용한 값이며, 채널 종류에 따라 다를 수 있습니다. 리워드 없이 참여 기록만 남는 액션은 0 |
 | camp.actions[].sortOrder | int | 액션 순서 | 값이 없으면 null. 표시 순서는 배열 순서를 따라주세요 (순서값 오름차순, 같으면 등록 순으로 정렬되어 내려옵니다) |
 | camp.actions[].prerequisiteRequired | boolean | 선행 액션 필요 여부 | true: 바로 앞 순서의 액션을 먼저 완료해야 이 액션의 리워드가 지급됩니다 |
 
