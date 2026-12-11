@@ -73,7 +73,7 @@ sequenceDiagram
 | camp.os              | string        | 모바일 OS                                 | ANDROID, IOS. p를 지정하지 않으면 동일 캠페인의 OS별 광고가 하나로 합쳐져 `ANDROID,IOS` 형태로 내려올 수 있습니다              |
 | camp.name            | string(255)   | 캠페인명                                   |                                                                                                             |
 | camp.price           | int           | 캠페인 단가 (매체 단가)                        | 매체 채널에 설정된 요율이 적용된 값                                                                                    |
-| camp.user_price      | int           | 유저 단가                                  | 유저에게 돌아가는 단가. 채널 설정 비율을 적용한 값이며, 채널 종류에 따라 다를 수 있습니다                    |
+| camp.user_price      | int           | 유저 포인트                                  | 유저에게 실제 지급되는 포인트. 채널 설정 비율이 반영되어 매체 단가(price)보다 작을 수 있습니다                    |
 | camp.rewarddesc      | string(50)    | 캠페인 적립 조건 안내 (불필요한 태그 제거)              | 값이 없으면 null                                                                                                 |
 | camp.daily_cap       | int           | 오늘 해당 매체가 참여 가능한 남은 수량                  | 0: 일일 한도 미설정 (일일 한도가 소진된 캠페인은 리스트에서 제외됩니다)                                                         |
 | camp.enddate         | string(8)     | 캠페인 종료일                                | YYYYMMDD                                                                                                    |
